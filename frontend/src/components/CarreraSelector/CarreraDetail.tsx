@@ -1,202 +1,112 @@
-import { useNavigate } from 'react-router-dom';
-import type { Carrera } from '@/types';
-import { FACULTY_COLORS, FACULTY_LABELS } from '@/data/mockData';
-import { cn } from '@/lib/utils';
-import { AnimatedDottedLine } from './AnimatedDottedLine';
-import { AtmosphericBackground } from './AtmosphericBackground';
-import { useCarrera } from '@/contexts/CarreraContext';
-import {
-  Monitor,
-  Factory,
-  TreePine,
-  Calculator,
-  Receipt,
-  Briefcase,
-  Scale,
-  Heart,
-  Stethoscope,
-  Baby,
-  GraduationCap,
-  Mountain,
-  MonitorSmartphone,
-  Users,
-  Circle,
+// src/components/CarreraSelector/CarreraDetail.tsx
+import React from 'react';
+import { useNavigate } from 'react-router-dom'; // 1. Importante para cambiar de página
+import type { Carrera } from '../../contexts/CarreraContext';
+import { useCarrera } from '../../contexts/CarreraContext';
+import { 
+  Users, 
+  Monitor, 
+  ShieldCheck, 
+  Activity,
+  MoreVertical,
+  ArrowRightCircle // Icono de flecha para indicar "Ir a"
 } from 'lucide-react';
-
-// ==========================================
-// CarreraDetail - Panel derecho con detalle
-// ==========================================
-
-// Mapeo de iconos
-const iconMap: Record<string, React.ElementType> = {
-  Monitor,
-  Factory,
-  TreePine,
-  Calculator,
-  Receipt,
-  Briefcase,
-  Scale,
-  Heart,
-  Stethoscope,
-  Baby,
-  GraduationCap,
-  Mountain,
-};
-
-// Configuración de estados con animaciones
-const statusConfig: Record<string, { color: string; bgColor: string; label: string; animation: string }> = {
-  online: { color: 'text-status-online', bgColor: 'bg-status-online', label: 'Online', animation: 'animate-status-online' },
-  offline: { color: 'text-status-offline', bgColor: 'bg-status-offline', label: 'Offline', animation: 'animate-status-offline' },
-  partial: { color: 'text-status-inUse', bgColor: 'bg-status-inUse', label: 'Parcial', animation: 'animate-status-inuse' },
-};
 
 interface CarreraDetailProps {
   carrera: Carrera | null;
 }
 
-export function CarreraDetail({ carrera }: CarreraDetailProps) {
-  const navigate = useNavigate();
-  const { setSelectedCarrera } = useCarrera();
+export const CarreraDetail = ({ carrera }: CarreraDetailProps) => {
+  const navigate = useNavigate(); // 2. Hook de navegación
+  const { loading } = useCarrera();
 
-  const handleGestionarDashboard = () => {
-    if (carrera) {
-      setSelectedCarrera(carrera);
-      navigate('/dashboard');
-    }
+  // Función para ir al Dashboard
+  const handleNavegar = () => {
+    // Como la carrera ya está seleccionada en el Contexto,
+    // solo necesitamos movernos a la ruta '/dashboard'
+    navigate('/dashboard');
   };
 
   if (!carrera) {
     return (
-      <div className="flex items-center justify-center h-full bg-black rounded-lg border border-border overflow-hidden">
-        <p className="text-subtle">Selecciona una carrera</p>
+      <div className="h-full flex items-center justify-center text-gray-500 bg-[#0d1117]">
+        <div className="text-center">
+          <Monitor className="w-12 h-12 mx-auto mb-3 opacity-20" />
+          <p>Selecciona un nodo para ver detalles</p>
+        </div>
       </div>
     );
   }
 
-  const IconComponent = iconMap[carrera.icon] || Monitor;
-  const facultyColor = FACULTY_COLORS[carrera.faculty];
-  const facultyLabel = FACULTY_LABELS[carrera.faculty];
-  const status = statusConfig[carrera.status] || statusConfig.offline;
-
-  // Calcular tiempo desde última sincronización
-  const getTimeSinceSync = () => {
-    if (!carrera.lastSync) return 'Sin datos';
-    const diff = Date.now() - carrera.lastSync.getTime();
-    const minutes = Math.floor(diff / 60000);
-    if (minutes < 1) return 'hace menos de 1 minuto';
-    if (minutes === 1) return 'hace 1 minuto';
-    if (minutes < 60) return `hace ${minutes} minutos`;
-    const hours = Math.floor(minutes / 60);
-    if (hours === 1) return 'hace 1 hora';
-    return `hace ${hours} horas`;
-  };
-
   return (
-    <div className="relative h-full bg-black rounded-lg border border-border overflow-hidden">
-      {/* Fondo atmosférico con blob de color */}
-      <AtmosphericBackground color={facultyColor} />
-
-      {/* Contenido con scroll propio */}
-      <div className="relative z-10 h-full flex flex-col p-6 overflow-y-auto scrollbar-thin">
-        {/* Zona Superior - Header */}
-        <div className="mb-8">
-          {/* Icono grande + Nombre */}
-          <div className="flex items-start gap-4 mb-4">
-            <div
-              className="p-4 rounded-xl bg-white/5"
-              style={{ color: facultyColor }}
-            >
-              <IconComponent className="w-10 h-10" />
+    <div className="h-full flex flex-col bg-[#0d1117] text-white">
+      {/* Header del detalle */}
+      <div className="p-6 border-b border-gray-800">
+        <div className="flex justify-between items-start mb-4">
+          <div>
+            <div className="flex items-center gap-3 mb-1">
+              <h2 className="text-2xl font-bold text-white">{carrera.name}</h2>
+              <span className={`px-2 py-0.5 rounded-full text-xs border ${
+                carrera.status === 'Online' 
+                  ? 'border-green-500/30 bg-green-500/10 text-green-400' 
+                  : 'border-red-500/30 bg-red-500/10 text-red-400'
+              }`}>
+                {carrera.status}
+              </span>
             </div>
-            <div className="flex-1">
-              <h1 className="text-4xl font-bold text-white mb-2 uppercase tracking-wide">
-                {carrera.name}
-              </h1>
-              <div className="flex items-center gap-3">
-                {/* Badge facultad */}
-                <span
-                  className="text-sm px-3 py-1 rounded-full"
-                  style={{
-                    backgroundColor: `${facultyColor}20`,
-                    color: facultyColor,
-                  }}
-                >
-                  {facultyLabel}
-                </span>
-                {/* Estado con indicador animado */}
-                <div className="flex items-center gap-2">
-                  <div className={cn(
-                    'w-2 h-2 rounded-full',
-                    status.bgColor,
-                    status.animation
-                  )} />
-                  <span className={cn('text-sm font-medium', status.color)}>
-                    {status.label}
-                  </span>
-                </div>
-              </div>
-            </div>
+            <p className="text-gray-400 text-sm">{carrera.category} • ID: {carrera.id}</p>
           </div>
-
-          {/* Node ID */}
-          {carrera.nodeId && (
-            <p className="text-xs text-subtle font-mono">
-              {carrera.nodeId}
-            </p>
-          )}
+          
+          <button className="p-2 hover:bg-gray-800 rounded-lg transition-colors text-gray-400">
+            <MoreVertical size={20} />
+          </button>
         </div>
 
-        {/* Separador - Línea punteada animada */}
-        <div className="mb-8">
-          <AnimatedDottedLine />
-        </div>
-
-        {/* Zona Inferior - Estadísticas */}
-        <div className="flex-1 flex flex-col">
-          {/* Cards de estadísticas */}
-          <div className="grid grid-cols-2 gap-4 mb-6">
-            {/* Card PCs */}
-            <div className="bg-black border border-border rounded-lg p-4">
-              <div className="flex items-center gap-2 text-subtle mb-2">
-                <MonitorSmartphone className="w-4 h-4" />
-                <span className="text-xs uppercase tracking-wider">Total PCs</span>
-              </div>
-              <p className="text-4xl font-bold text-white font-mono">
-                {carrera.pcsCount}
-              </p>
+        {/* Stats Grid */}
+        <div className="grid grid-cols-3 gap-4 mt-6">
+          <div className="bg-[#161b22] p-3 rounded-lg border border-gray-800">
+            <div className="flex items-center gap-2 text-gray-400 mb-1">
+              <Users size={14} />
+              <span className="text-xs">Usuarios</span>
             </div>
-
-            {/* Card Usuarios */}
-            <div className="bg-black border border-border rounded-lg p-4">
-              <div className="flex items-center gap-2 text-subtle mb-2">
-                <Users className="w-4 h-4" />
-                <span className="text-xs uppercase tracking-wider">Total Usuarios</span>
-              </div>
-              <p className="text-4xl font-bold text-white font-mono">
-                {carrera.usersCount}
-              </p>
-            </div>
+            {/* Si pcCount no existe, mostramos 0 */}
+            <span className="text-xl font-semibold">{carrera.pcCount || 0}</span>
           </div>
-
-          {/* Última sincronización */}
-          <p className="text-xs text-subtle text-center">
-            Última sincronización: {getTimeSinceSync()}
-          </p>
+          
+          <div className="bg-[#161b22] p-3 rounded-lg border border-gray-800">
+            <div className="flex items-center gap-2 text-gray-400 mb-1">
+              <Activity size={14} />
+              <span className="text-xs">Actividad</span>
+            </div>
+            <span className="text-xl font-semibold text-green-400">OK</span>
+          </div>
         </div>
       </div>
 
-      {/* Botón Gestionar - Posición fija inferior derecha */}
-      <button
-        onClick={handleGestionarDashboard}
-        className="absolute bottom-6 right-6 z-20 flex items-center gap-4 px-10 py-5
-                   bg-white text-black font-medium rounded-xl
-                   hover:bg-white/90 transition-colors shadow-lg"
-      >
-        <Circle className="w-6 h-6" strokeWidth={2} />
-        <span className="text-sm font-semibold tracking-wide uppercase">
-          Gestionar Dashboard
-        </span>
-      </button>
+      {/* Body - Acciones */}
+      <div className="p-6">
+        <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4">
+          Acciones
+        </h3>
+        
+        <div className="grid grid-cols-1 gap-3">
+          {/* Botón Principal - GESTIONAR DASHBOARD */}
+          <button 
+            onClick={handleNavegar}
+            className="flex items-center justify-between p-4 bg-white text-black rounded-lg hover:bg-gray-200 transition-all group shadow-lg shadow-white/5"
+          >
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-md bg-black/10 text-black">
+                <ArrowRightCircle size={24} />
+              </div>
+              <div className="text-left">
+                <h4 className="font-bold text-lg">GESTIONAR DASHBOARD</h4>
+                <p className="text-xs font-medium opacity-70">Monitorear equipos en tiempo real</p>
+              </div>
+            </div>
+          </button>
+        </div>
+      </div>
     </div>
   );
-}
+};

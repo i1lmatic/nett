@@ -6,7 +6,7 @@ Servidor principal que gestiona monitoreo, usuarios LDAP y autenticación
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-
+from api.carreras import router as carreras_router
 from api.monitoring import router as monitoring_router
 from api.users import router as users_router
 from api.auth import router as auth_router
@@ -37,6 +37,7 @@ app.include_router(monitoring_router, prefix="/api", tags=["Monitoring"])
 app.include_router(users_router, prefix="/api/users", tags=["Users"])
 app.include_router(auth_router, prefix="/api/auth", tags=["Authentication"])
 app.include_router(logs_router, prefix="/api", tags=["Logs"])  # <-- (2) NUEVO
+app.include_router(carreras_router, prefix="/api", tags=["Carreras"])
 
 @app.get("/")
 async def root():
